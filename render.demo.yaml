@@ -1,12 +1,6 @@
 # Public demo on Render's free plan: "Try the demo" workspaces only. Guide: docs/deployment-render-demo.md.
-# No secrets and no real mail (MAIL_PROVIDER=log). The free database is deleted by Render after
-# 30 days; recreate it, since demo workspaces are throwaway. Never point this at a real database.
-databases:
-  - name: rentflow-demo-db
-    plan: free
-    region: singapore
-    postgresMajorVersion: "17"
-
+# No secrets and no real mail (MAIL_PROVIDER=log). The database is a free Neon project (Singapore),
+# because Render deletes free databases after 30 days. Never point this at a real database.
 services:
   # The API. The static site below proxies /api/* here, so the browser sees one origin.
   - type: web
@@ -24,10 +18,9 @@ services:
       # development: production requires real mail, keys and a privacy contact. See the guide's caveats.
       - key: NODE_ENV
         value: development
+      # Neon's direct (non -pooler) URL with sslmode=require: migrations run at start through this same URL.
       - key: DATABASE_URL
-        fromDatabase:
-          name: rentflow-demo-db
-          property: connectionString
+        sync: false
       - key: WEB_ORIGIN
         value: https://rentflow-demo-x6iq.onrender.com
       - key: APP_URL
